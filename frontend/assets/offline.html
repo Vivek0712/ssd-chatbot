@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Offline - AWS SCD Assistant</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 500px;
+            text-align: center;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+        
+        .icon {
+            width: 100px;
+            height: 100px;
+            margin: 0 auto 30px;
+            background: #FF9900;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 50px;
+        }
+        
+        h1 {
+            color: #232F3E;
+            margin-bottom: 15px;
+            font-size: 28px;
+        }
+        
+        p {
+            color: #666;
+            line-height: 1.6;
+            margin-bottom: 30px;
+        }
+        
+        .status {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 20px;
+            background: #fee;
+            border-radius: 10px;
+            color: #c33;
+            font-weight: 500;
+            margin-bottom: 20px;
+        }
+        
+        .status.online {
+            background: #efe;
+            color: #3c3;
+        }
+        
+        .dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: currentColor;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        
+        button {
+            background: #FF9900;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        button:hover {
+            background: #EC7211;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(255, 153, 0, 0.3);
+        }
+        
+        .tips {
+            margin-top: 30px;
+            text-align: left;
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+        }
+        
+        .tips h3 {
+            color: #232F3E;
+            margin-bottom: 10px;
+            font-size: 18px;
+        }
+        
+        .tips ul {
+            list-style: none;
+        }
+        
+        .tips li {
+            padding: 8px 0;
+            color: #666;
+            font-size: 14px;
+        }
+        
+        .tips li:before {
+            content: "✓ ";
+            color: #FF9900;
+            font-weight: bold;
+            margin-right: 8px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="icon">📡</div>
+        
+        <h1>You're Offline</h1>
+        
+        <div id="status" class="status">
+            <span class="dot"></span>
+            <span>No internet connection</span>
+        </div>
+        
+        <p>
+            It looks like you're not connected to the internet. 
+            The AWS SCD Assistant requires an active connection to answer your questions.
+        </p>
+        
+        <button onclick="location.reload()">Try Again</button>
+        
+        <div class="tips">
+            <h3>Troubleshooting Tips:</h3>
+            <ul>
+                <li>Check your WiFi or mobile data connection</li>
+                <li>Make sure airplane mode is off</li>
+                <li>Try refreshing the page</li>
+                <li>If you're on public WiFi, you may need to sign in</li>
+            </ul>
+        </div>
+    </div>
+    
+    <script>
+        // Monitor online status
+        function updateStatus() {
+            const status = document.getElementById('status');
+            if (navigator.onLine) {
+                status.classList.add('online');
+                status.innerHTML = '<span class="dot"></span><span>Back online!</span>';
+                
+                // Auto-redirect after 2 seconds
+                setTimeout(() => {
+                    window.location.href = '/';
+                }, 2000);
+            } else {
+                status.classList.remove('online');
+                status.innerHTML = '<span class="dot"></span><span>No internet connection</span>';
+            }
+        }
+        
+        window.addEventListener('online', updateStatus);
+        window.addEventListener('offline', updateStatus);
+        
+        // Check initially
+        updateStatus();
+    </script>
+</body>
+</html>
+

@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#FF9900">
+    <meta name="description" content="AWS Student Community Day South TN - AI-powered Event Assistant">
+    <meta name="keywords" content="AWS, Student Community Day, South Tamil Nadu, AI Assistant, Chatbot">
+    
+    <!-- PWA Tags -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="AWS SCD TN">
+    
+    <title>AWS SCD South TN Assistant</title>
+    
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="/manifest.json">
+    <link rel="icon" type="image/png" href="/assets/icons/icon-192.png">
+    <link rel="apple-touch-icon" href="/assets/icons/icon-192.png">
+    
+    <!-- Preconnect to API -->
+    <link rel="preconnect" href="https://bedrock-runtime.us-east-1.amazonaws.com">
+    
+    <!-- Tailwind CSS CDN (for quick start; build custom for production) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Custom Tailwind Config -->
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        aws: {
+                            orange: '#FF9900',
+                            dark: '#232F3E',
+                            light: '#F8F9FA',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body class="bg-gray-50 dark:bg-gray-900 transition-colors duration-200">
+    
+    <!-- Install Prompt (iOS/Android) -->
+    <div id="install-prompt" class="hidden fixed top-0 left-0 right-0 z-50 bg-aws-orange text-white p-3 shadow-lg">
+        <div class="container mx-auto flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"></path>
+                </svg>
+                <span class="text-sm font-medium">Install app for offline access</span>
+            </div>
+            <div class="flex space-x-2">
+                <button id="install-btn" class="px-4 py-1 bg-white text-aws-orange rounded-md text-sm font-medium hover:bg-gray-100">
+                    Install
+                </button>
+                <button id="install-dismiss" class="px-3 py-1 text-white hover:bg-orange-600 rounded-md">
+                    ✕
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Header -->
+    <header class="sticky top-0 z-40 bg-white dark:bg-gray-800 shadow-md border-b border-gray-200 dark:border-gray-700">
+        <div class="container mx-auto px-4 py-3">
+            <!-- Top Bar -->
+            <div class="flex items-center justify-between mb-3">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 bg-aws-orange rounded-lg flex items-center justify-center">
+                        <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"></path>
+                        </svg>
+                    </div>
+                    <div>
+                        <h1 class="text-lg font-bold text-gray-900 dark:text-white">
+                            AWS SCD South TN
+                        </h1>
+                        <p class="text-xs text-gray-500 dark:text-gray-400">AI Assistant</p>
+                    </div>
+                </div>
+                
+                <!-- Right Actions -->
+                <div class="flex items-center space-x-3">
+                    <!-- Online Status -->
+                    <div id="status-indicator" class="flex items-center space-x-2">
+                        <div class="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
+                        <span class="text-xs text-gray-500 dark:text-gray-400 hidden sm:inline">Online</span>
+                    </div>
+                    
+                    <!-- Theme Toggle -->
+                    <button id="theme-toggle" class="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors" aria-label="Toggle theme">
+                        <svg class="w-5 h-5 hidden dark:block text-gray-600 dark:text-gray-300" fill="currentColor" viewBox="0 0 20 20">
+                            <path d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 000 2h1z"></path>
+                        </svg>
+                        <svg class="w-5 h-5 block dark:hidden text-gray-600" fill="currentColor" viewBox="0 0 20 20">
+                            <path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"></path>
+                        </svg>
+                    </button>
+                    
+                    <!-- Menu -->
+                    <button id="menu-btn" class="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors sm:hidden">
+                        <svg class="w-5 h-5 text-gray-600 dark:text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                        </svg>
+                    </button>
+                    
+                    <a href="https://scd.awsugmdu.in" target="_blank" class="hidden sm:block text-sm text-aws-orange hover:text-orange-600 font-medium">
+                        Official Site →
+                    </a>
+                </div>
+            </div>
+            
+            <!-- Tabs -->
+            <nav class="flex space-x-1">
+                <button id="tab-event" class="tab-btn active flex-1 sm:flex-none px-4 py-2 rounded-lg font-medium text-sm transition-all">
+                    <span class="flex items-center justify-center space-x-2">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"></path>
+                        </svg>
+                        <span>Event Chat</span>
+                    </span>
+                </button>
+                <button id="tab-job" class="tab-btn flex-1 sm:flex-none px-4 py-2 rounded-lg font-medium text-sm text-gray-500 dark:text-gray-400 transition-all" disabled>
+                    <span class="flex items-center justify-center space-x-2">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path>
+                        </svg>
+                        <span>Job Optimizer</span>
+                        <span class="text-xs opacity-60">(Soon)</span>
+                    </span>
+                </button>
+            </nav>
+        </div>
+    </header>
+    
+    <!-- Main Content -->
+    <main class="container mx-auto px-4 py-4 sm:py-6 max-w-4xl pb-24">
+        
+        <!-- Event Chat Tab -->
+        <div id="event-tab" class="tab-content">
+            
+            <!-- Quick Actions -->
+            <div class="mb-4 flex flex-wrap gap-2">
+                <button class="quick-chip" data-query="What is the event agenda?">
+                    📅 Agenda
+                </button>
+                <button class="quick-chip" data-query="Where is the venue?">
+                    📍 Venue
+                </button>
+                <button class="quick-chip" data-query="How can I register?">
+                    🎟️ Register
+                </button>
+                <button class="quick-chip" data-query="Who are the speakers?">
+                    🎤 Speakers
+                </button>
+                <button class="quick-chip" data-query="What is the code of conduct?">
+                    📜 Code of Conduct
+                </button>
+            </div>
+            
+            <!-- Chat Container -->
+            <div id="chat-container" class="bg-white dark:bg-gray-800 rounded-xl shadow-lg mb-4 border border-gray-200 dark:border-gray-700">
+                <!-- Messages Area -->
+                <div id="messages-wrapper" class="h-[500px] sm:h-[550px] overflow-y-auto p-4">
+                    <div id="messages" class="space-y-4">
+                        <!-- Welcome Message -->
+                        <div class="message assistant flex items-start space-x-3 animate-fade-in">
+                            <div class="flex-shrink-0 w-8 h-8 rounded-full bg-gradient-to-br from-aws-orange to-orange-600 flex items-center justify-center text-white font-bold text-sm shadow-md">
+                                AI
+                            </div>
+                            <div class="flex-1 max-w-[85%]">
+                                <div class="bg-gray-100 dark:bg-gray-700 rounded-2xl rounded-tl-none p-3 shadow-sm">
+                                    <p class="text-gray-900 dark:text-white text-sm leading-relaxed">
+                                        👋 Welcome to AWS Student Community Day South TN Assistant!
+                                        <br><br>
+                                        I can help you with:
+                                        <br>• Event schedule and agenda
+                                        <br>• Venue location and directions
+                                        <br>• Speaker information
+                                        <br>• Registration process
+                                        <br>• Code of conduct
+                                        <br><br>
+                                        Ask me anything about the event! Try the quick actions above or type your question below.
+                                    </p>
+                                </div>
+                                <div class="mt-1 text-xs text-gray-500 dark:text-gray-400 px-3">
+                                    Just now
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Loading Indicator -->
+                    <div id="loading" class="hidden message flex items-start space-x-3 mt-4">
+                        <div class="flex-shrink-0 w-8 h-8 rounded-full bg-gradient-to-br from-aws-orange to-orange-600 flex items-center justify-center text-white font-bold text-sm shadow-md">
+                            AI
+                        </div>
+                        <div class="flex-1 max-w-[85%]">
+                            <div class="bg-gray-100 dark:bg-gray-700 rounded-2xl rounded-tl-none p-4 shadow-sm">
+                                <div class="flex space-x-2">
+                                    <div class="w-2 h-2 bg-gray-400 dark:bg-gray-500 rounded-full animate-bounce"></div>
+                                    <div class="w-2 h-2 bg-gray-400 dark:bg-gray-500 rounded-full animate-bounce" style="animation-delay: 0.1s"></div>
+                                    <div class="w-2 h-2 bg-gray-400 dark:bg-gray-500 rounded-full animate-bounce" style="animation-delay: 0.2s"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Scroll to Bottom Button -->
+                    <button id="scroll-to-bottom" class="hidden fixed bottom-32 right-8 p-3 bg-aws-orange text-white rounded-full shadow-lg hover:bg-orange-600 transition-all transform hover:scale-110">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Job Optimizer Tab (Placeholder) -->
+        <div id="job-tab" class="tab-content hidden">
+            <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-8 text-center border border-gray-200 dark:border-gray-700">
+                <div class="w-20 h-20 bg-gray-100 dark:bg-gray-700 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <svg class="w-10 h-10 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path>
+                    </svg>
+                </div>
+                <h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-3">
+                    Job Optimizer Coming Soon!
+                </h2>
+                <p class="text-gray-600 dark:text-gray-400 max-w-md mx-auto">
+                    This feature will help you optimize your resume, find matching roles, and improve your outreach strategy using AI-powered guidance.
+                </p>
+            </div>
+        </div>
+    </main>
+    
+    <!-- Input Area (Fixed Bottom) -->
+    <div class="fixed bottom-0 left-0 right-0 bg-white dark:bg-gray-800 border-t border-gray-200 dark:border-gray-700 shadow-lg z-30">
+        <div class="container mx-auto px-4 py-3 max-w-4xl">
+            <div class="flex items-end space-x-2">
+                <div class="flex-1 relative">
+                    <textarea 
+                        id="user-input" 
+                        rows="1"
+                        placeholder="Ask about the event..."
+                        maxlength="1000"
+                        class="w-full resize-none rounded-xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 p-3 pr-10 focus:outline-none focus:ring-2 focus:ring-aws-orange focus:border-transparent text-sm transition-all"
+                        aria-label="Message input"
+                    ></textarea>
+                    <div class="absolute bottom-3 right-3 text-xs text-gray-400 dark:text-gray-500">
+                        <span id="char-count">0</span>/1000
+                    </div>
+                </div>
+                <button 
+                    id="send-btn"
+                    class="px-5 py-3 bg-aws-orange hover:bg-orange-600 text-white font-medium rounded-xl transition-all disabled:opacity-50 disabled:cursor-not-allowed transform hover:scale-105 active:scale-95 shadow-md"
+                    aria-label="Send message"
+                >
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path>
+                    </svg>
+                </button>
+            </div>
+            <div class="flex justify-between items-center mt-2 text-xs text-gray-500 dark:text-gray-400">
+                <div class="flex items-center space-x-3">
+                    <span class="hidden sm:inline">Press <kbd class="px-1.5 py-0.5 bg-gray-100 dark:bg-gray-700 rounded border border-gray-300 dark:border-gray-600">Enter</kbd> to send</span>
+                    <button id="clear-chat" class="hover:text-aws-orange transition-colors font-medium">
+                        🗑️ Clear chat
+                    </button>
+                </div>
+                <span id="token-info" class="hidden sm:inline"></span>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Footer Info -->
+    <div class="fixed bottom-20 left-0 right-0 pointer-events-none">
+        <div class="container mx-auto px-4 max-w-4xl">
+            <div class="text-center">
+                <p class="text-xs text-gray-500 dark:text-gray-400 bg-white/80 dark:bg-gray-800/80 backdrop-blur-sm inline-block px-3 py-1 rounded-full">
+                    Built with <a href="https://strandsagents.com" target="_blank" class="text-aws-orange hover:underline pointer-events-auto">Strands SDK</a> + 
+                    <a href="https://aws.amazon.com/bedrock/agentcore/" target="_blank" class="text-aws-orange hover:underline pointer-events-auto">Bedrock AgentCore</a> by 
+                    <a href="https://awsugmdu.in" target="_blank" class="text-aws-orange hover:underline pointer-events-auto">AWS UG Madurai</a>
+                </p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Scripts -->
+    <script src="/js/theme.js"></script>
+    <script src="/js/chat.js"></script>
+    <script src="/js/app.js"></script>
+    
+    <!-- Service Worker Registration -->
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('/sw.js')
+                    .then(reg => {
+                        console.log('✅ Service Worker registered:', reg.scope);
+                    })
+                    .catch(err => {
+                        console.error('❌ Service Worker registration failed:', err);
+                    });
+            });
+        }
+    </script>
+</body>
+</html>
+
